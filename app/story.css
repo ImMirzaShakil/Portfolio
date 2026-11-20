@@ -337,6 +337,12 @@ html:has(.story-page) body {
   margin: 16px 0;
 }
 
+/* Full-width paragraph ------------------------------------------------- */
+
+.story-full {
+  margin-bottom: 16px;
+}
+
 /* Split: media beside heading + text ------------------------------------ */
 
 .story-split {
@@ -352,6 +358,14 @@ html:has(.story-page) body {
 
 .story-split--narrow.story-split--media-right {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.story-split--wide {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.story-split--wide.story-split--media-right {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 }
 
 .story-split--media-right .story-split-media {
@@ -381,7 +395,9 @@ html:has(.story-page) body {
 @media (max-width: 820px) {
   .story-split,
   .story-split--half,
-  .story-split--narrow.story-split--media-right {
+  .story-split--wide,
+  .story-split--narrow.story-split--media-right,
+  .story-split--wide.story-split--media-right {
     grid-template-columns: minmax(0, 1fr);
   }
 

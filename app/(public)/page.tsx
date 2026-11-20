@@ -1,4 +1,5 @@
 import { FeaturedInList } from "@/components/about/FeaturedInList";
+import { loadAboutSectionsConfig } from "@/lib/about-sections";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HomeVideoSection } from "@/components/home/HomeVideoSection";
 import { ProjectGrid } from "@/components/home/ProjectGrid";
@@ -48,6 +49,7 @@ export default async function HomePage() {
     { data: settings },
     { data: projects },
     { data: featuredIn },
+    sectionsConfig,
   ] = await Promise.all([
     supabase.from("about_content").select("*").limit(1).maybeSingle(),
     supabase.from("site_settings").select("*").limit(1).maybeSingle(),
@@ -61,6 +63,7 @@ export default async function HomePage() {
       .from("featured_in")
       .select("*")
       .order("order_index", { ascending: true }),
+    loadAboutSectionsConfig(supabase),
   ]);
 
   const showHomeVideo =
@@ -96,8 +99,13 @@ export default async function HomePage() {
       ) : null}
       {showFeaturedInHome ? (
         <section className="space-y-8">
-          <h2 className="text-2xl font-bold">Featured in</h2>
-          <FeaturedInList items={visibleFeaturedIn} />
+          <h2 className="text-2xl font-bold">
+            {sectionsConfig.titles.featured_in}
+          </h2>
+          <FeaturedInList
+            items={visibleFeaturedIn}
+            pageSize={sectionsConfig.page_sizes.featured_in}
+          />
         </section>
       ) : null}
     </div>

@@ -1,5 +1,6 @@
 import { AboutForm } from "@/components/admin/AboutForm";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadAboutSectionsConfig } from "@/lib/about-sections";
 
 export default async function AdminAboutPage() {
   const supabase = createAdminClient();
@@ -9,6 +10,7 @@ export default async function AdminAboutPage() {
     { data: featuredIn },
     { data: experiences },
     { data: writings },
+    sectionsConfig,
   ] = await Promise.all([
     supabase.from("about_content").select("*").limit(1).maybeSingle(),
     supabase
@@ -23,6 +25,7 @@ export default async function AdminAboutPage() {
       .from("writings")
       .select("*")
       .order("order_index", { ascending: true }),
+    loadAboutSectionsConfig(supabase),
   ]);
 
   return (
@@ -31,6 +34,7 @@ export default async function AdminAboutPage() {
       featuredIn={featuredIn ?? []}
       experiences={experiences ?? []}
       writings={writings ?? []}
+      sectionsConfig={sectionsConfig}
     />
   );
 }

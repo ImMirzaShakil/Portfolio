@@ -1,17 +1,21 @@
 import { ArrowUpRight } from "lucide-react";
+import { PaginatedList } from "@/components/about/PaginatedList";
+import { DEFAULT_PAGE_SIZE } from "@/lib/about-sections";
 import type { Writing } from "@/lib/types";
 
 interface WritingListProps {
   writings: Writing[];
+  /** Rows shown before "See more". */
+  pageSize?: number;
 }
 
-export function WritingList({ writings }: WritingListProps) {
+export function WritingList({ writings, pageSize = DEFAULT_PAGE_SIZE }: WritingListProps) {
   if (writings.length === 0) {
     return null;
   }
 
   return (
-    <div className="divide-y divide-border">
+    <PaginatedList pageSize={pageSize} className="divide-y divide-border">
       {writings.map((writing) => (
         <article
           key={writing.id}
@@ -19,15 +23,19 @@ export function WritingList({ writings }: WritingListProps) {
         >
           <p className="shrink-0 text-sm text-meta">{writing.year}</p>
           <div>
-            <a
-              href={writing.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-start gap-1 font-semibold transition-colors hover:text-muted-foreground"
-            >
-              {writing.title}
-              <ArrowUpRight className="mt-0.5 size-4 shrink-0 opacity-60" />
-            </a>
+            {writing.url ? (
+              <a
+                href={writing.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-start gap-1 font-semibold transition-colors hover:text-muted-foreground"
+              >
+                {writing.title}
+                <ArrowUpRight className="mt-0.5 size-4 shrink-0 opacity-60" />
+              </a>
+            ) : (
+              <p className="font-semibold">{writing.title}</p>
+            )}
             {writing.publication ? (
               <p className="mt-0.5 text-xs text-meta">{writing.publication}</p>
             ) : null}
@@ -39,6 +47,6 @@ export function WritingList({ writings }: WritingListProps) {
           </div>
         </article>
       ))}
-    </div>
+    </PaginatedList>
   );
 }

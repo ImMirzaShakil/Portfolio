@@ -16,13 +16,16 @@ export type StoryHeader =
   | "vertical"
   | "statement"
   | "quote"
+  | "full"
   | "none";
 
 export type StoryBody =
   | "none"
   | "split-narrow"
   | "split-half"
+  | "split-wide"
   | "sandwich"
+  | "text-sandwich"
   | "single"
   | "full-bleed"
   | "grid-2"
@@ -75,6 +78,10 @@ export interface StoryDocument {
   text: string;
   /** Plain text (blank line = new paragraph) or pasted HTML. */
   textFormat: StoryTextFormat;
+  /** Second heading + paragraph, shown below the media ("Text, image, text"). */
+  secondTop: string;
+  secondBottom: string;
+  secondText: string;
   /** Which side the media sits on for the split layouts. */
   mediaSide: StoryMediaSide;
   /** Heading + paragraph above the media (default) or below it. */
@@ -120,6 +127,11 @@ export const STORY_HEADER_OPTIONS: Array<{
     label: "Quote",
     description: "Large quotation with the person's role underneath.",
   },
+  {
+    value: "full",
+    label: "Full-width paragraph",
+    description: "Optional heading, then the paragraph across the full width.",
+  },
   { value: "none", label: "No heading", description: "Media only." },
 ];
 
@@ -142,10 +154,22 @@ export const STORY_BODY_OPTIONS: Array<{
       "Image and text share the width 50/50. Pick the image side below.",
   },
   {
+    value: "split-wide",
+    label: "Wide image + narrow text",
+    description:
+      "Image takes 2/3, heading + paragraph take 1/3. Pick the image side below.",
+  },
+  {
     value: "sandwich",
     label: "Image, text, image",
     description:
       "First image above the heading + paragraph, the rest below it.",
+  },
+  {
+    value: "text-sandwich",
+    label: "Text, image, text",
+    description:
+      "Heading + paragraph above the images, a second heading + paragraph below.",
   },
   {
     value: "single",
@@ -278,6 +302,14 @@ export const STORY_PRESETS: StoryPreset[] = [
     sample: { top: "Ideation", bottom: "and sketches", text: "" },
   },
   {
+    id: "text-sandwich",
+    label: "Text, image, text",
+    description: "Story above, image in the middle, more story below.",
+    header: "horizontal",
+    body: "text-sandwich",
+    sample: { top: "The challenge", bottom: "and the approach", text: "" },
+  },
+  {
     id: "split-narrow-left",
     label: "Narrow image + text",
     description: "Phone screen on the left, story on the right.",
@@ -292,6 +324,24 @@ export const STORY_PRESETS: StoryPreset[] = [
     description: "Story on the left, phone screen on the right.",
     header: "horizontal",
     body: "split-narrow",
+    side: "right",
+    sample: { top: "Feature #2", bottom: "Feature name", text: "" },
+  },
+  {
+    id: "split-wide-left",
+    label: "Wide image + narrow text",
+    description: "Big screen on the left, short story on the right.",
+    header: "horizontal",
+    body: "split-wide",
+    side: "left",
+    sample: { top: "Feature #1", bottom: "Feature name", text: "" },
+  },
+  {
+    id: "split-wide-right",
+    label: "Narrow text + wide image",
+    description: "Short story on the left, big screen on the right.",
+    header: "horizontal",
+    body: "split-wide",
     side: "right",
     sample: { top: "Feature #2", bottom: "Feature name", text: "" },
   },
@@ -388,6 +438,14 @@ export const STORY_PRESETS: StoryPreset[] = [
     sample: { top: "Building a", bottom: "brand identity", text: "" },
   },
   {
+    id: "text-full",
+    label: "Full-width paragraph",
+    description: "Text only, spanning the whole content width.",
+    header: "full",
+    body: "none",
+    sample: { top: "", bottom: "", text: "" },
+  },
+  {
     id: "statement",
     label: "Problem statement",
     description: "One big sentence.",
@@ -430,7 +488,9 @@ export function storyBodyAllowsVideo(body: StoryBody): boolean {
     "full-bleed",
     "split-narrow",
     "split-half",
+    "split-wide",
     "sandwich",
+    "text-sandwich",
   ].includes(body);
 }
 
@@ -441,12 +501,17 @@ export function storyBodyHasSide(body: StoryBody): boolean {
 
 /** Layouts where the heading can sit above or below the media. */
 export function storyBodyHasTextPosition(body: StoryBody): boolean {
-  return storyBodyUsesMedia(body) && !isStorySplitBody(body) && body !== "sandwich";
+  return (
+    storyBodyUsesMedia(body) &&
+    !isStorySplitBody(body) &&
+    body !== "sandwich" &&
+    body !== "text-sandwich"
+  );
 }
 
 /** Split layouts render the heading and paragraph beside the media. */
 export function isStorySplitBody(body: StoryBody): boolean {
-  return body === "split-narrow" || body === "split-half";
+  return body === "split-narrow" || body === "split-half" || body === "split-wide";
 }
 
 /** Bodies whose media items carry a title / caption. */
@@ -484,6 +549,9 @@ export function createEmptyStoryDocument(
     top: "",
     bottom: "",
     text: "",
+    secondTop: "",
+    secondBottom: "",
+    secondText: "",
     textFormat: "text",
     mediaSide: "left",
     textPosition: "above",
@@ -506,7 +574,7 @@ function str(value: unknown): string {
 }
 
 const BANDS = ["dark", "light", "none"] as const;
-const HEADERS = ["horizontal", "vertical", "statement", "quote", "none"] as const;
+const HEADERS = ["horizontal", "vertical", "statement", "quote", "full", "none"] as const;
 const BODIES = STORY_BODY_OPTIONS.map((option) => option.value);
 
 export function normalizeStoryDocument(value: unknown): StoryDocument {
@@ -546,6 +614,9 @@ export function normalizeStoryDocument(value: unknown): StoryDocument {
     top: str(record.top),
     bottom: str(record.bottom),
     text: str(record.text),
+    secondTop: str(record.secondTop),
+    secondBottom: str(record.secondBottom),
+    secondText: str(record.secondText),
     textFormat: record.textFormat === "html" ? "html" : "text",
     mediaSide: record.mediaSide === "right" ? "right" : "left",
     textPosition: record.textPosition === "below" ? "below" : "above",
@@ -568,6 +639,12 @@ export function compactStoryDocument(doc: unknown): StoryDocument {
       normalized.textFormat === "html"
         ? sanitizeAdminHtml(normalized.text).trim()
         : normalized.text.trim(),
+    secondTop: normalized.secondTop.trim(),
+    secondBottom: normalized.secondBottom.trim(),
+    secondText:
+      normalized.textFormat === "html"
+        ? sanitizeAdminHtml(normalized.secondText).trim()
+        : normalized.secondText.trim(),
     backdropUrl: normalized.backdropUrl.trim(),
     embedUrl: normalized.embedUrl.trim(),
     items: normalized.items

@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Experience, FeaturedIn, Writing } from "@/lib/types";
 import { revalidatePath } from "next/cache";
+import {
+  ABOUT_SECTIONS_KIND,
+  compactAboutSectionsConfig,
+} from "@/lib/about-sections";
 
 const DUMMY_UUID = "00000000-0000-0000-0000-000000000000";
 
@@ -168,4 +172,40 @@ export function revalidateAboutPaths() {
   revalidatePath("/");
   revalidatePath("/about");
   revalidatePath("/admin/about");
+}
+
+export async function saveAboutSectionsConfig(
+  admin: SupabaseClient,
+  config: unknown
+) {
+  const document = compactAboutSectionsConfig(config);
+  const now = new Date().toISOString();
+
+  const { data: existing, error: readError } = await admin
+    .from("section_templates")
+    .select("id")
+    .eq("section_kind", ABOUT_SECTIONS_KIND)
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (readError) {
+    throw new Error(readError.message);
+  }
+
+  const { error } = existing?.id
+    ? await admin
+        .from("section_templates")
+        .update({ document, updated_at: now })
+        .eq("id", existing.id)
+    : await admin.from("section_templates").insert({
+        name: "About page sections",
+        section_kind: ABOUT_SECTIONS_KIND,
+        document,
+        updated_at: now,
+      });
+
+  if (error) {
+    throw new Error(error.message);
+  }
 }
