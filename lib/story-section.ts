@@ -14,6 +14,7 @@ export type StoryBand = "dark" | "light" | "none";
 export type StoryHeader =
   | "horizontal"
   | "vertical"
+  | "vertical-text"
   | "statement"
   | "quote"
   | "full"
@@ -78,6 +79,8 @@ export interface StoryDocument {
   text: string;
   /** Plain text (blank line = new paragraph) or pasted HTML. */
   textFormat: StoryTextFormat;
+  /** Right-column text for the "Vertical + side text" heading. */
+  sideText: string;
   /** Second heading + paragraph, shown below the media ("Text, image, text"). */
   secondTop: string;
   secondBottom: string;
@@ -116,6 +119,12 @@ export const STORY_HEADER_OPTIONS: Array<{
     label: "Vertical + numbered list",
     description:
       "Heading and paragraph on the left, numbered list (01, 02… or 67%…) on the right.",
+  },
+  {
+    value: "vertical-text",
+    label: "Vertical + side text",
+    description:
+      "Heading and paragraph on the left, a second block of text on the right.",
   },
   {
     value: "statement",
@@ -272,6 +281,18 @@ export const STORY_PRESETS: StoryPreset[] = [
     },
   },
   {
+    id: "side-text",
+    label: "Heading + side text",
+    description: "Heading and intro on the left, longer text on the right.",
+    header: "vertical-text",
+    body: "none",
+    sample: {
+      top: "Project",
+      bottom: "background",
+      text: "A short intro under the heading.",
+    },
+  },
+  {
     id: "single",
     label: "Text + image",
     description: "Persona, journey map, audit, timeline.",
@@ -292,6 +313,14 @@ export const STORY_PRESETS: StoryPreset[] = [
     body: "single",
     textPosition: "below",
     sample: { top: "Final", bottom: "screens", text: "" },
+  },
+  {
+    id: "full-image",
+    label: "Full-width image",
+    description: "One image edge to edge, no text.",
+    header: "none",
+    body: "full-bleed",
+    sample: { top: "", bottom: "", text: "" },
   },
   {
     id: "sandwich",
@@ -549,6 +578,7 @@ export function createEmptyStoryDocument(
     top: "",
     bottom: "",
     text: "",
+    sideText: "",
     secondTop: "",
     secondBottom: "",
     secondText: "",
@@ -574,7 +604,7 @@ function str(value: unknown): string {
 }
 
 const BANDS = ["dark", "light", "none"] as const;
-const HEADERS = ["horizontal", "vertical", "statement", "quote", "full", "none"] as const;
+const HEADERS = ["horizontal", "vertical", "vertical-text", "statement", "quote", "full", "none"] as const;
 const BODIES = STORY_BODY_OPTIONS.map((option) => option.value);
 
 export function normalizeStoryDocument(value: unknown): StoryDocument {
@@ -614,6 +644,7 @@ export function normalizeStoryDocument(value: unknown): StoryDocument {
     top: str(record.top),
     bottom: str(record.bottom),
     text: str(record.text),
+    sideText: str(record.sideText),
     secondTop: str(record.secondTop),
     secondBottom: str(record.secondBottom),
     secondText: str(record.secondText),
@@ -639,6 +670,10 @@ export function compactStoryDocument(doc: unknown): StoryDocument {
       normalized.textFormat === "html"
         ? sanitizeAdminHtml(normalized.text).trim()
         : normalized.text.trim(),
+    sideText:
+      normalized.textFormat === "html"
+        ? sanitizeAdminHtml(normalized.sideText).trim()
+        : normalized.sideText.trim(),
     secondTop: normalized.secondTop.trim(),
     secondBottom: normalized.secondBottom.trim(),
     secondText:

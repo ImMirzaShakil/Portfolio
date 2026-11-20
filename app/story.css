@@ -220,6 +220,10 @@ html:has(.story-page) body {
   align-content: start;
 }
 
+.story-ver-side {
+  grid-column: span 5 / span 5;
+}
+
 .story-ver-label {
   grid-column: span 1 / span 1;
   text-align: right;
@@ -233,7 +237,8 @@ html:has(.story-page) body {
 
 @media (max-width: 820px) {
   .story-ver-title,
-  .story-ver-list {
+  .story-ver-list,
+  .story-ver-side {
     grid-column: span 8 / span 8;
     padding-right: 0;
   }

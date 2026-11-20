@@ -67,7 +67,9 @@ function MediaItem({ media, alt }: { media: StoryMedia; alt: string }) {
 
 function StoryHeading({ doc }: { doc: StoryDocument }) {
   const hasHeading = Boolean(doc.top || doc.bottom);
-  if (!hasHeading && !doc.text) return null;
+  if (!hasHeading && !doc.text && !(doc.header === "vertical-text" && doc.sideText)) {
+    return null;
+  }
 
   if (doc.header === "statement") {
     return (
@@ -124,6 +126,24 @@ function StoryHeading({ doc }: { doc: StoryDocument }) {
         {heading}
         {heading ? <div className="story-split-gap" /> : null}
         <StoryText doc={doc} />
+      </div>
+    );
+  }
+
+  if (doc.header === "vertical-text") {
+    return (
+      <div className="story-container">
+        <div className="story-ver">
+          <div className="story-ver-title">
+            {heading}
+            <StoryText doc={doc} />
+          </div>
+          {doc.sideText ? (
+            <div className="story-ver-side">
+              <StoryText doc={{ ...doc, text: doc.sideText }} />
+            </div>
+          ) : null}
+        </div>
       </div>
     );
   }
