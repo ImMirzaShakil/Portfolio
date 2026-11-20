@@ -118,6 +118,16 @@ function StoryHeading({ doc }: { doc: StoryDocument }) {
     </>
   ) : null;
 
+  if (doc.header === "full") {
+    return (
+      <div className="story-container story-full">
+        {heading}
+        {heading ? <div className="story-split-gap" /> : null}
+        <StoryText doc={doc} />
+      </div>
+    );
+  }
+
   if (doc.header === "vertical") {
     return (
       <div className="story-container">
@@ -338,7 +348,7 @@ function StoryBodyMedia({ doc, alt }: { doc: StoryDocument; alt: string }) {
   }
 }
 
-/** Narrow (1/3) or half (1/2) media beside the heading + paragraph. */
+/** Narrow (1/3), half (1/2) or wide (2/3) media beside the heading + paragraph. */
 function StorySplit({ doc, alt }: { doc: StoryDocument; alt: string }) {
   const media = doc.media.filter((item) => item.url);
   const showText = doc.header !== "none";
@@ -347,7 +357,11 @@ function StorySplit({ doc, alt }: { doc: StoryDocument; alt: string }) {
       <div
         className={cn(
           "story-split",
-          doc.body === "split-half" ? "story-split--half" : "story-split--narrow",
+          doc.body === "split-half"
+            ? "story-split--half"
+            : doc.body === "split-wide"
+              ? "story-split--wide"
+              : "story-split--narrow",
           doc.mediaSide === "right" && "story-split--media-right"
         )}
       >
@@ -416,6 +430,33 @@ export function StorySection({ id, doc }: StorySectionProps) {
         {heading ? <div className="story-sandwich-text">{heading}</div> : null}
         {media.length > 1 ? (
           <StoryBodyMedia doc={{ ...doc, body: "single", media: media.slice(1) }} alt={alt} />
+        ) : null}
+      </section>
+    );
+  }
+
+  if (doc.body === "text-sandwich") {
+    const secondHeading =
+      doc.header === "none" ? null : (
+        <StoryHeading
+          doc={{
+            ...doc,
+            top: doc.secondTop,
+            bottom: doc.secondBottom,
+            text: doc.secondText,
+          }}
+        />
+      );
+    return (
+      <section
+        id={id}
+        className={cn("story-band", `story-band--${doc.band}`, "story-sandwich")}
+        data-section-type="story"
+      >
+        {heading}
+        <StoryBodyMedia doc={{ ...doc, body: "single" }} alt={alt} />
+        {secondHeading ? (
+          <div className="story-sandwich-text">{secondHeading}</div>
         ) : null}
       </section>
     );

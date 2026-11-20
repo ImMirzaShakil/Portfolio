@@ -77,9 +77,29 @@ function PresetThumb({
       </div>
     );
   }
+  if (body === "text-sandwich") {
+    const textRow = (
+      <div className="flex gap-2">
+        <div className={cn(bar, "h-1.5 w-1/3")} />
+        <div className={cn(bar, "h-1 flex-1 self-center opacity-50")} />
+      </div>
+    );
+    return (
+      <div className="flex h-16 w-full flex-col gap-1 rounded-md bg-[#252525] p-2 text-white">
+        {textRow}
+        <div className={cn(box, "flex-1")} />
+        {textRow}
+      </div>
+    );
+  }
   if (isStorySplitBody(body)) {
     const media = (
-      <div className={cn(box, body === "split-half" ? "w-1/2" : "w-1/3")} />
+      <div
+        className={cn(
+          box,
+          body === "split-half" ? "w-1/2" : body === "split-wide" ? "w-2/3" : "w-1/3"
+        )}
+      />
     );
     const text = (
       <div className="flex-1 space-y-1 pt-1">
@@ -125,6 +145,15 @@ function PresetThumb({
               </div>
             ))}
           </div>
+        </div>
+      ) : null}
+      {header === "full" ? (
+        <div className="space-y-1 pt-1">
+          <div className={cn(bar, "h-1.5 w-1/3")} />
+          <div className={cn(bar, "h-1 w-full opacity-50")} />
+          <div className={cn(bar, "h-1 w-full opacity-50")} />
+          <div className={cn(bar, "h-1 w-full opacity-50")} />
+          <div className={cn(bar, "h-1 w-3/4 opacity-50")} />
         </div>
       ) : null}
       {header === "statement" ? (
@@ -254,6 +283,8 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
 
   const isStatement = doc.header === "statement";
   const isQuote = doc.header === "quote";
+  const isFull = doc.header === "full";
+  const isTextSandwich = doc.body === "text-sandwich";
   const usesMedia = storyBodyUsesMedia(doc.body);
   const allowsVideo = storyBodyAllowsVideo(doc.body);
   const usesCaptions = storyBodyUsesCaptions(doc.body);
@@ -424,7 +455,15 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label>
-                {isStatement ? "Small label" : isQuote ? "Person / role" : "Heading line 1 (black)"}
+                {isStatement
+                  ? "Small label"
+                  : isQuote
+                    ? "Person / role"
+                    : isFull
+                      ? "Heading line 1 (black, optional)"
+                      : isTextSandwich
+                        ? "Top heading line 1 (black)"
+                        : "Heading line 1 (black)"}
               </Label>
               <Input
                 value={doc.top}
@@ -436,7 +475,15 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
             </div>
             {!isStatement ? (
               <div className="space-y-2">
-                <Label>{isQuote ? "Company (optional)" : "Heading line 2 (grey)"}</Label>
+                <Label>
+                  {isQuote
+                    ? "Company (optional)"
+                    : isFull
+                      ? "Heading line 2 (grey, optional)"
+                      : isTextSandwich
+                        ? "Top heading line 2 (grey)"
+                        : "Heading line 2 (grey)"}
+                </Label>
                 <Input
                   value={doc.bottom}
                   onChange={(event) => update({ bottom: event.target.value })}
@@ -448,7 +495,13 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
               <Label>
-                {isStatement ? "Statement" : isQuote ? "Quote" : "Paragraph"}
+                {isStatement
+                  ? "Statement"
+                  : isQuote
+                    ? "Quote"
+                    : isTextSandwich
+                      ? "Top paragraph (above the image)"
+                      : "Paragraph"}
               </Label>
               <div className="inline-flex rounded-lg border border-border p-0.5">
                 {(["text", "html"] as const).map((format) => (
@@ -480,7 +533,9 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
                   ? "One big sentence that frames the problem."
                   : isQuote
                     ? "What they said about working with you."
-                    : doc.header === "vertical" || isSplit
+                    : isFull
+                      ? "Spans the full content width. Blank line = new paragraph."
+                      : doc.header === "vertical" || isSplit
                       ? "Shown under the heading. Blank line = new paragraph."
                       : "Shown to the right of the heading. Blank line = new paragraph."
               }
@@ -491,6 +546,51 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
                 section. Scripts and inline event handlers are removed.
               </Hint>
             ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Second text block (Text, image, text) -------------------------- */}
+      {isTextSandwich && doc.header !== "none" ? (
+        <div className="space-y-4 rounded-xl border border-border p-4">
+          <div>
+            <p className="text-sm font-medium">Text below the image</p>
+            <Hint>
+              Shown under the image. Uses the same heading style and text format
+              as the top block. Leave blank to hide.
+            </Hint>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Bottom heading line 1 (black)</Label>
+              <Input
+                value={doc.secondTop}
+                onChange={(event) => update({ secondTop: event.target.value })}
+                placeholder="What we learned"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Bottom heading line 2 (grey)</Label>
+              <Input
+                value={doc.secondBottom}
+                onChange={(event) => update({ secondBottom: event.target.value })}
+                placeholder="and what changed"
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Bottom paragraph (below the image)</Label>
+            <Textarea
+              value={doc.secondText}
+              onChange={(event) => update({ secondText: event.target.value })}
+              rows={isHtmlText ? 8 : 4}
+              className={cn(isHtmlText && "font-mono text-xs leading-relaxed")}
+              placeholder={
+                isHtmlText
+                  ? "<p>Paste HTML here…</p>"
+                  : "Blank line = new paragraph."
+              }
+            />
           </div>
         </div>
       ) : null}

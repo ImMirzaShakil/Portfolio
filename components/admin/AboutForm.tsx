@@ -14,6 +14,7 @@ import { FeaturedInManager } from "@/components/admin/FeaturedInManager";
 import { GalleryUpload } from "@/components/admin/GalleryUpload";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { WritingsManager } from "@/components/admin/WritingsManager";
+import { CustomAboutSectionsManager } from "@/components/admin/CustomAboutSectionsManager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,6 +26,13 @@ import {
 } from "@/lib/social-links";
 import { SocialLinksSection } from "@/components/admin/SocialLinksSection";
 import type { AboutContent, Experience, FeaturedIn, Writing } from "@/lib/types";
+import {
+  DEFAULT_SECTION_TITLES,
+  normalizeAboutSectionsConfig,
+  normalizePageSize,
+  type AboutBuiltInSectionKey,
+  type AboutSectionsConfig,
+} from "@/lib/about-sections";
 
 const SECTION_LABELS: Record<AboutSectionId, string> = {
   profile: "Profile photo",
@@ -37,6 +45,7 @@ const SECTION_LABELS: Record<AboutSectionId, string> = {
   "internships-note": "Internships section note",
   writing: "Writing",
   "featured-in": "Featured in",
+  "custom-sections": "More sections",
   social: "Social links",
 };
 
@@ -45,6 +54,60 @@ interface AboutFormProps {
   featuredIn?: FeaturedIn[];
   experiences?: Experience[];
   writings?: Writing[];
+  sectionsConfig?: AboutSectionsConfig;
+}
+
+/** Heading text input for one built-in About section. */
+function SectionTitleField({
+  id,
+  value,
+  fallback,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  fallback: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>Section title</Label>
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={fallback}
+      />
+    </div>
+  );
+}
+
+/** "Items before See more" number input. */
+function PageSizeField({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>Items before &ldquo;See more&rdquo;</Label>
+      <Input
+        id={id}
+        type="number"
+        min={1}
+        max={100}
+        value={value}
+        onChange={(e) => onChange(normalizePageSize(e.target.value))}
+      />
+      <p className="text-xs text-muted-foreground">
+        Each &ldquo;See more&rdquo; click shows this many more.
+      </p>
+    </div>
+  );
 }
 
 export function AboutForm({
@@ -52,7 +115,21 @@ export function AboutForm({
   featuredIn: initialFeaturedIn = [],
   experiences: initialExperiences = [],
   writings: initialWritings = [],
+  sectionsConfig: initialSectionsConfig,
 }: AboutFormProps) {
+  const [sectionsConfig, setSectionsConfig] = useState<AboutSectionsConfig>(
+    () => initialSectionsConfig ?? normalizeAboutSectionsConfig(null)
+  );
+  const setSectionTitle = (key: AboutBuiltInSectionKey, title: string) =>
+    setSectionsConfig((current) => ({
+      ...current,
+      titles: { ...current.titles, [key]: title },
+    }));
+  const setPageSize = (key: "featured_in" | "writing", size: number) =>
+    setSectionsConfig((current) => ({
+      ...current,
+      page_sizes: { ...current.page_sizes, [key]: size },
+    }));
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(
     about?.profile_image_url ?? null
   );
@@ -194,6 +271,7 @@ export function AboutForm({
       featured_in: featuredIn,
       experiences,
       writings,
+      sections_config: sectionsConfig,
     }),
     [
       aboutId,
@@ -229,6 +307,7 @@ export function AboutForm({
       featuredIn,
       experiences,
       writings,
+      sectionsConfig,
     ]
   );
 
@@ -466,6 +545,12 @@ export function AboutForm({
         onSave={() => saveSection("superpowers")}
         saving={savingSection === "superpowers"}
       >
+        <SectionTitleField
+          id="title-superpowers"
+          value={sectionsConfig.titles.superpowers}
+          fallback={DEFAULT_SECTION_TITLES.superpowers}
+          onChange={(value) => setSectionTitle("superpowers", value)}
+        />
         {[
           { n: 1, title: superpower1, desc: superpower1Desc, setTitle: setSuperpower1, setDesc: setSuperpower1Desc },
           { n: 2, title: superpower2, desc: superpower2Desc, setTitle: setSuperpower2, setDesc: setSuperpower2Desc },
@@ -518,6 +603,25 @@ export function AboutForm({
         onSave={() => saveSection("experience")}
         saving={savingSection === "experience"}
       >
+        <div className="grid gap-4 sm:grid-cols-3">
+          {(
+            [
+              ["experience", "Experience title"],
+              ["internships", "Internships title"],
+              ["education", "Education title"],
+            ] as const
+          ).map(([key, label]) => (
+            <div key={key} className="space-y-2">
+              <Label htmlFor={`title-${key}`}>{label}</Label>
+              <Input
+                id={`title-${key}`}
+                value={sectionsConfig.titles[key]}
+                onChange={(e) => setSectionTitle(key, e.target.value)}
+                placeholder={DEFAULT_SECTION_TITLES[key]}
+              />
+            </div>
+          ))}
+        </div>
         <ExperiencesManager
           value={experiences}
           onChange={setExperiences}
@@ -562,6 +666,19 @@ export function AboutForm({
           />
         }
       >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SectionTitleField
+            id="title-writing"
+            value={sectionsConfig.titles.writing}
+            fallback={DEFAULT_SECTION_TITLES.writing}
+            onChange={(value) => setSectionTitle("writing", value)}
+          />
+          <PageSizeField
+            id="page-size-writing"
+            value={sectionsConfig.page_sizes.writing}
+            onChange={(value) => setPageSize("writing", value)}
+          />
+        </div>
         <WritingsManager value={writings} onChange={setWritings} />
       </AdminCollapsibleSection>
 
@@ -585,7 +702,34 @@ export function AboutForm({
           </div>
         }
       >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SectionTitleField
+            id="title-featured-in"
+            value={sectionsConfig.titles.featured_in}
+            fallback={DEFAULT_SECTION_TITLES.featured_in}
+            onChange={(value) => setSectionTitle("featured_in", value)}
+          />
+          <PageSizeField
+            id="page-size-featured-in"
+            value={sectionsConfig.page_sizes.featured_in}
+            onChange={(value) => setPageSize("featured_in", value)}
+          />
+        </div>
         <FeaturedInManager value={featuredIn} onChange={setFeaturedIn} />
+      </AdminCollapsibleSection>
+
+      <AdminCollapsibleSection
+        title="More sections"
+        description="Add your own sections in the same style as Featured in or Writing (awards, talks, publications…)."
+        onSave={() => saveSection("custom-sections")}
+        saving={savingSection === "custom-sections"}
+      >
+        <CustomAboutSectionsManager
+          value={sectionsConfig.custom_sections}
+          onChange={(custom_sections) =>
+            setSectionsConfig((current) => ({ ...current, custom_sections }))
+          }
+        />
       </AdminCollapsibleSection>
 
       <AdminCollapsibleSection

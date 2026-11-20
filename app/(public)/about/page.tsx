@@ -3,6 +3,11 @@ import { ExperienceList } from "@/components/about/ExperienceList";
 import { WritingList } from "@/components/about/WritingList";
 import { FeaturedInList } from "@/components/about/FeaturedInList";
 import { GalleryStrip } from "@/components/about/GalleryStrip";
+import { CustomSectionList } from "@/components/about/CustomSectionList";
+import {
+  loadAboutSectionsConfig,
+  type AboutSectionPlacement,
+} from "@/lib/about-sections";
 import { SocialLinks } from "@/components/social/SocialLinks";
 import { getSiteContext, getSiteUrl } from "@/lib/metadata";
 import {
@@ -41,6 +46,7 @@ export default async function AboutPage() {
     { data: experiences },
     { data: writings },
     { data: featuredIn },
+    sectionsConfig,
   ] = await Promise.all([
     supabase.from("about_content").select("*").limit(1).maybeSingle(),
     supabase.from("site_settings").select("site_title").limit(1).maybeSingle(),
@@ -56,7 +62,31 @@ export default async function AboutPage() {
       .from("featured_in")
       .select("*")
       .order("order_index", { ascending: true }),
+    loadAboutSectionsConfig(supabase),
   ]);
+
+  const { titles, page_sizes } = sectionsConfig;
+
+  /** Admin-added sections that sit after the given built-in section. */
+  const customSectionsAfter = (placement: AboutSectionPlacement) =>
+    sectionsConfig.custom_sections
+      .filter(
+        (section) =>
+          section.placement === placement &&
+          section.is_visible &&
+          section.items.some((item) => item.is_visible && item.title)
+      )
+      .map((section) => (
+        <section
+          key={section.id}
+          className="grid gap-8 border-t border-border py-12 md:grid-cols-[220px_1fr] md:py-16"
+        >
+          <div>
+            <h2 className="text-2xl font-bold">{section.title}</h2>
+          </div>
+          <CustomSectionList section={section} />
+        </section>
+      ));
 
   const jobs = (experiences ?? []).filter(
     (item) => item.type === "job" && item.is_visible !== false
@@ -181,7 +211,7 @@ export default async function AboutPage() {
       {superpowers.length > 0 ? (
         <section className="grid gap-8 border-t border-border py-12 md:grid-cols-[220px_1fr] md:py-16">
           <div>
-            <h2 className="text-2xl font-bold">My super powers</h2>
+            <h2 className="text-2xl font-bold">{titles.superpowers}</h2>
           </div>
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
             {superpowers.map((sp) => (
@@ -207,27 +237,32 @@ export default async function AboutPage() {
       {about?.show_featured_in !== false && visibleFeaturedIn.length > 0 ? (
         <section className="grid gap-8 border-t border-border py-12 md:grid-cols-[220px_1fr] md:py-16">
           <div>
-            <h2 className="text-2xl font-bold">Featured in</h2>
+            <h2 className="text-2xl font-bold">{titles.featured_in}</h2>
           </div>
-          <FeaturedInList items={visibleFeaturedIn} />
+          <FeaturedInList
+            items={visibleFeaturedIn}
+            pageSize={page_sizes.featured_in}
+          />
         </section>
       ) : null}
+      {customSectionsAfter("featured_in")}
 
       {/* ── Experience ───────────────────────────────────── */}
       {about?.show_experience !== false && jobs.length > 0 ? (
         <section className="grid gap-8 border-t border-border py-12 md:grid-cols-[220px_1fr] md:py-16">
           <div>
-            <h2 className="text-2xl font-bold">Experience</h2>
+            <h2 className="text-2xl font-bold">{titles.experience}</h2>
           </div>
           <ExperienceList experiences={jobs} />
         </section>
       ) : null}
+      {customSectionsAfter("experience")}
 
       {/* ── Internships ──────────────────────────────────── */}
       {about?.show_internships !== false && internships.length > 0 ? (
         <section className="grid gap-8 border-t border-border py-12 md:grid-cols-[220px_1fr] md:py-16">
           <div>
-            <h2 className="text-2xl font-bold">Internships</h2>
+            <h2 className="text-2xl font-bold">{titles.internships}</h2>
             {about?.internships_description ? (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {about.internships_description}
@@ -237,26 +272,32 @@ export default async function AboutPage() {
           <ExperienceList experiences={internships} />
         </section>
       ) : null}
+      {customSectionsAfter("internships")}
 
       {/* ── Writing ──────────────────────────────────────── */}
       {about?.show_writing !== false && visibleWritings.length > 0 ? (
         <section className="grid gap-8 border-t border-border py-12 md:grid-cols-[220px_1fr] md:py-16">
           <div>
-            <h2 className="text-2xl font-bold">Writing</h2>
+            <h2 className="text-2xl font-bold">{titles.writing}</h2>
           </div>
-          <WritingList writings={visibleWritings} />
+          <WritingList
+            writings={visibleWritings}
+            pageSize={page_sizes.writing}
+          />
         </section>
       ) : null}
+      {customSectionsAfter("writing")}
 
       {/* ── Education ────────────────────────────────────── */}
       {about?.show_education !== false && education.length > 0 ? (
         <section className="grid gap-8 border-t border-border py-12 md:grid-cols-[220px_1fr] md:py-16">
           <div>
-            <h2 className="text-2xl font-bold">Education</h2>
+            <h2 className="text-2xl font-bold">{titles.education}</h2>
           </div>
           <ExperienceList experiences={education} />
         </section>
       ) : null}
+      {customSectionsAfter("education")}
     </div>
   );
 }

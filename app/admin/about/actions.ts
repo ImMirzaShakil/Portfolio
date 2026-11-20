@@ -4,10 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { toExternalHref } from "@/lib/social-links";
 import type { Experience, FeaturedIn, Writing } from "@/lib/types";
+import type { AboutSectionsConfig } from "@/lib/about-sections";
 import {
   ensureAboutId,
   revalidateAboutPaths,
   saveExperiences,
+  saveAboutSectionsConfig,
   saveFeaturedIn,
   saveWritings,
   updateAboutContent,
@@ -30,6 +32,7 @@ export type AboutSectionId =
   | "internships-note"
   | "writing"
   | "featured-in"
+  | "custom-sections"
   | "social";
 
 export interface AboutFormPayload {
@@ -73,6 +76,8 @@ export interface AboutFormPayload {
   featured_in: FeaturedIn[];
   experiences: Experience[];
   writings: Writing[];
+  /** Section titles, "See more" page sizes and extra list sections. */
+  sections_config: AboutSectionsConfig;
 }
 
 async function requireAdminUser() {
@@ -143,6 +148,7 @@ export async function saveAboutSectionAction(
           superpower_4: payload.superpower_4.trim() || null,
           superpower_4_desc: payload.superpower_4_desc.trim() || null,
         });
+        await saveAboutSectionsConfig(admin, payload.sections_config);
         break;
       case "gallery":
         await updateAboutContent(admin, aboutId, {
@@ -156,6 +162,7 @@ export async function saveAboutSectionAction(
           show_education: payload.show_education,
         });
         await saveExperiences(admin, payload.experiences);
+        await saveAboutSectionsConfig(admin, payload.sections_config);
         break;
       case "internships-note":
         await updateAboutContent(admin, aboutId, {
@@ -167,6 +174,7 @@ export async function saveAboutSectionAction(
           show_writing: payload.show_writing,
         });
         await saveWritings(admin, payload.writings);
+        await saveAboutSectionsConfig(admin, payload.sections_config);
         break;
       case "featured-in":
         await updateAboutContent(admin, aboutId, {
@@ -174,6 +182,10 @@ export async function saveAboutSectionAction(
           show_featured_in_home: payload.show_featured_in_home,
         });
         await saveFeaturedIn(admin, payload.featured_in);
+        await saveAboutSectionsConfig(admin, payload.sections_config);
+        break;
+      case "custom-sections":
+        await saveAboutSectionsConfig(admin, payload.sections_config);
         break;
       case "social":
         await updateAboutContent(admin, aboutId, {
@@ -258,6 +270,7 @@ export async function saveAboutAction(
     await saveFeaturedIn(admin, payload.featured_in);
     await saveExperiences(admin, payload.experiences);
     await saveWritings(admin, payload.writings);
+    await saveAboutSectionsConfig(admin, payload.sections_config);
 
     revalidateAboutPaths();
     return { error: null, aboutId };
