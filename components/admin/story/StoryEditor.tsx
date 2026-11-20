@@ -147,6 +147,21 @@ function PresetThumb({
           </div>
         </div>
       ) : null}
+      {header === "vertical-text" ? (
+        <div className="flex flex-1 gap-2">
+          <div className="w-2/5 space-y-0.5">
+            <div className={cn(bar, "h-1.5 w-4/5")} />
+            <div className={cn(bar, "h-1.5 w-3/5 opacity-50")} />
+            <div className={cn(bar, "h-1 w-full opacity-50")} />
+          </div>
+          <div className="flex-1 space-y-1 pt-0.5">
+            <div className={cn(bar, "h-1 w-full opacity-50")} />
+            <div className={cn(bar, "h-1 w-full opacity-50")} />
+            <div className={cn(bar, "h-1 w-full opacity-50")} />
+            <div className={cn(bar, "h-1 w-2/3 opacity-50")} />
+          </div>
+        </div>
+      ) : null}
       {header === "full" ? (
         <div className="space-y-1 pt-1">
           <div className={cn(bar, "h-1.5 w-1/3")} />
@@ -284,6 +299,7 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
   const isStatement = doc.header === "statement";
   const isQuote = doc.header === "quote";
   const isFull = doc.header === "full";
+  const isSideText = doc.header === "vertical-text";
   const isTextSandwich = doc.body === "text-sandwich";
   const usesMedia = storyBodyUsesMedia(doc.body);
   const allowsVideo = storyBodyAllowsVideo(doc.body);
@@ -501,7 +517,9 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
                     ? "Quote"
                     : isTextSandwich
                       ? "Top paragraph (above the image)"
-                      : "Paragraph"}
+                      : isSideText
+                        ? "Left paragraph (under the heading)"
+                        : "Paragraph"}
               </Label>
               <div className="inline-flex rounded-lg border border-border p-0.5">
                 {(["text", "html"] as const).map((format) => (
@@ -535,7 +553,7 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
                     ? "What they said about working with you."
                     : isFull
                       ? "Spans the full content width. Blank line = new paragraph."
-                      : doc.header === "vertical" || isSplit
+                      : doc.header === "vertical" || isSideText || isSplit
                       ? "Shown under the heading. Blank line = new paragraph."
                       : "Shown to the right of the heading. Blank line = new paragraph."
               }
@@ -547,6 +565,26 @@ export function StoryEditor({ value: doc, onChange }: StoryEditorProps) {
               </Hint>
             ) : null}
           </div>
+        </div>
+      ) : null}
+
+      {/* Right-column text (Vertical + side text) ------------------------ */}
+      {isSideText ? (
+        <div className="space-y-2 rounded-xl border border-border p-4">
+          <Label>Right column text</Label>
+          <Hint>
+            Shown on the right, beside the heading. Uses the same text format
+            (plain text / HTML) as the left paragraph.
+          </Hint>
+          <Textarea
+            value={doc.sideText}
+            onChange={(event) => update({ sideText: event.target.value })}
+            rows={isHtmlText ? 8 : 6}
+            className={cn(isHtmlText && "font-mono text-xs leading-relaxed")}
+            placeholder={
+              isHtmlText ? "<p>Paste HTML here…</p>" : "Blank line = new paragraph."
+            }
+          />
         </div>
       ) : null}
 
