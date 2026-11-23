@@ -1,3 +1,4 @@
+import { withExtraSocialLinks } from "@/lib/about-sections";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { NotFoundContent } from "@/components/not-found/NotFoundContent";
@@ -23,7 +24,10 @@ export default async function NotFound() {
       <main className="site-container flex-1 py-8 sm:py-10 lg:py-12">
         <NotFoundContent />
       </main>
-      <Footer settings={settings} about={about} />
+      <Footer
+        settings={settings}
+        about={await withExtraSocialLinks(supabase, about)}
+      />
     </div>
   );
 }

@@ -1,5 +1,8 @@
 import { FeaturedInList } from "@/components/about/FeaturedInList";
-import { loadAboutSectionsConfig } from "@/lib/about-sections";
+import {
+  loadAboutSectionsConfig,
+  mergeExtraSocialLinks,
+} from "@/lib/about-sections";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HomeVideoSection } from "@/components/home/HomeVideoSection";
 import { ProjectGrid } from "@/components/home/ProjectGrid";
@@ -82,7 +85,7 @@ export default async function HomePage() {
         name={settings?.site_title}
         heroHeading={settings?.hero_heading}
         profileImageUrl={settings?.profile_image_url}
-        about={about}
+        about={mergeExtraSocialLinks(about, sectionsConfig)}
         funFacts={getFunFacts(about)}
       />
       <ProjectGrid

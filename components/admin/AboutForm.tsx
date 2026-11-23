@@ -192,6 +192,7 @@ export function AboutForm({
     github_url: about?.github_url ?? "",
     facebook_url: about?.facebook_url ?? "",
     instagram_url: about?.instagram_url ?? "",
+    google_scholar_url: initialSectionsConfig?.social.google_scholar_url ?? "",
     email: about?.email ?? "",
   });
   const [visibleSocialLinksHero, setVisibleSocialLinksHero] = useState<SocialLinkKey[]>(
@@ -271,7 +272,10 @@ export function AboutForm({
       featured_in: featuredIn,
       experiences,
       writings,
-      sections_config: sectionsConfig,
+      sections_config: {
+        ...sectionsConfig,
+        social: { google_scholar_url: socialUrls.google_scholar_url },
+      },
     }),
     [
       aboutId,

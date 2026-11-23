@@ -6,6 +6,7 @@ import { GalleryStrip } from "@/components/about/GalleryStrip";
 import { CustomSectionList } from "@/components/about/CustomSectionList";
 import {
   loadAboutSectionsConfig,
+  mergeExtraSocialLinks,
   type AboutSectionPlacement,
 } from "@/lib/about-sections";
 import { SocialLinks } from "@/components/social/SocialLinks";
@@ -198,7 +199,7 @@ export default async function AboutPage() {
           ) : null}
 
           <SocialLinks
-            about={about}
+            about={mergeExtraSocialLinks(about, sectionsConfig)}
             placement="hero"
             className="flex items-center gap-4 pt-1"
             iconClassName="size-6"

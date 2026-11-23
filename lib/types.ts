@@ -132,6 +132,8 @@ export interface AboutContent {
   github_url: string | null;
   facebook_url: string | null;
   instagram_url: string | null;
+  /** Not a DB column: merged in from the about_sections config (see withExtraSocialLinks). */
+  google_scholar_url?: string | null;
   email: string | null;
   updated_at: string;
 }
