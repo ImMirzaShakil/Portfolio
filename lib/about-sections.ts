@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { toExternalHref } from "@/lib/social-links";
+import type { AboutContent } from "@/lib/types";
 
 /**
  * About page list sections — editable titles, "See more" page sizes and
@@ -51,6 +53,8 @@ export interface AboutSectionsConfig {
   titles: Record<AboutBuiltInSectionKey, string>;
   page_sizes: { featured_in: number; writing: number };
   custom_sections: AboutCustomSection[];
+  /** Social links that have no about_content column. */
+  social: { google_scholar_url: string };
 }
 
 export const DEFAULT_SECTION_TITLES: Record<AboutBuiltInSectionKey, string> = {
@@ -121,6 +125,11 @@ export function normalizeAboutSectionsConfig(value: unknown): AboutSectionsConfi
       ? (record.page_sizes as Record<string, unknown>)
       : {};
 
+  const socialRecord =
+    record.social && typeof record.social === "object"
+      ? (record.social as Record<string, unknown>)
+      : {};
+
   const titles = { ...DEFAULT_SECTION_TITLES };
   for (const key of Object.keys(DEFAULT_SECTION_TITLES) as AboutBuiltInSectionKey[]) {
     const title = str(titlesRecord[key]).trim();
@@ -168,14 +177,17 @@ export function normalizeAboutSectionsConfig(value: unknown): AboutSectionsConfi
       writing: normalizePageSize(sizesRecord.writing),
     },
     custom_sections,
+    social: { google_scholar_url: str(socialRecord.google_scholar_url) },
   };
 }
 
 /** Trim strings and drop empty rows before saving. */
 export function compactAboutSectionsConfig(value: unknown): AboutSectionsConfig {
   const config = normalizeAboutSectionsConfig(value);
+  const scholar = config.social.google_scholar_url.trim();
   return {
     ...config,
+    social: { google_scholar_url: scholar ? toExternalHref(scholar) : "" },
     custom_sections: config.custom_sections.map((section) => ({
       ...section,
       title: section.title.trim(),
@@ -205,4 +217,22 @@ export async function loadAboutSectionsConfig(
     .limit(1)
     .maybeSingle();
   return normalizeAboutSectionsConfig(data?.document);
+}
+
+/** Add the config-stored social URLs (Google Scholar) onto the about row. */
+export function mergeExtraSocialLinks<T extends AboutContent | null | undefined>(
+  about: T,
+  config: AboutSectionsConfig
+): T {
+  if (!about) return about;
+  return { ...about, google_scholar_url: config.social.google_scholar_url || null };
+}
+
+/** Load the config and merge its social URLs onto the about row. */
+export async function withExtraSocialLinks<T extends AboutContent | null | undefined>(
+  supabase: SupabaseClient,
+  about: T
+): Promise<T> {
+  if (!about) return about;
+  return mergeExtraSocialLinks(about, await loadAboutSectionsConfig(supabase));
 }

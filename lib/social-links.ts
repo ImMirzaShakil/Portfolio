@@ -6,6 +6,7 @@ export type SocialLinkKey =
   | "github"
   | "facebook"
   | "instagram"
+  | "google_scholar"
   | "email";
 
 export type SocialLinkPlacement = "hero" | "footer";
@@ -16,6 +17,7 @@ export const ALL_SOCIAL_LINK_KEYS: SocialLinkKey[] = [
   "github",
   "facebook",
   "instagram",
+  "google_scholar",
   "email",
 ];
 
@@ -49,6 +51,12 @@ export const SOCIAL_LINK_CONFIG = [
     field: "instagram_url" as const,
     label: "Instagram",
     placeholder: "https://instagram.com/you",
+  },
+  {
+    key: "google_scholar" as const,
+    field: "google_scholar_url" as const,
+    label: "Google Scholar",
+    placeholder: "https://scholar.google.com/citations?user=…",
   },
   {
     key: "email" as const,

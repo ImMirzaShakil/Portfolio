@@ -198,6 +198,7 @@ export async function saveAboutSectionAction(
           visible_social_links_hero: payload.visible_social_links_hero,
           visible_social_links_footer: payload.visible_social_links_footer,
         });
+        await saveAboutSectionsConfig(admin, payload.sections_config);
         break;
       default:
         return { error: "Unknown section." };
