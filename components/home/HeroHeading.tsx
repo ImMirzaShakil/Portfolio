@@ -1,4 +1,4 @@
-import { heroHeadingTextClass } from "@/components/home/RotatingHeroLines";
+import { heroHeadingTextClass } from "@/components/home/hero-text";
 import { cn } from "@/lib/utils";
 
 interface HeroHeadingProps {
