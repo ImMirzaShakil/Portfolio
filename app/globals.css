@@ -1,5 +1,3 @@
-@import "@lyfie/luthor/styles.css";
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,7 +5,9 @@
 @layer base {
   @font-face {
     font-family: "neulis-cursive";
-    src: url("/fonts/neulis-cursive/Neulis-SemiBold.otf") format("opentype");
+    src:
+      url("/fonts/neulis-cursive/Neulis-SemiBold.woff2") format("woff2"),
+      url("/fonts/neulis-cursive/Neulis-SemiBold.otf") format("opentype");
     font-weight: 600;
     font-style: normal;
     font-display: swap;
@@ -15,7 +15,9 @@
 
   @font-face {
     font-family: "neulis-cursive";
-    src: url("/fonts/neulis-cursive/Neulis-Bold.otf") format("opentype");
+    src:
+      url("/fonts/neulis-cursive/Neulis-Bold.woff2") format("woff2"),
+      url("/fonts/neulis-cursive/Neulis-Bold.otf") format("opentype");
     font-weight: 700;
     font-style: normal;
     font-display: swap;
