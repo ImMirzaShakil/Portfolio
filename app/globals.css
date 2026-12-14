@@ -64,8 +64,9 @@
     --secondary: #242424;
     --secondary-foreground: #ffffff;
     --muted: #242424;
-    --muted-foreground: rgba(255, 255, 255, 0.4);
-    --description-foreground: rgba(255, 255, 255, 0.4);
+    /* 0.5 keeps grey text at ~5.2:1 on #1a1a1a (WCAG AA needs 4.5:1). */
+    --muted-foreground: rgba(255, 255, 255, 0.5);
+    --description-foreground: rgba(255, 255, 255, 0.5);
     --text-meta: #898989;
     --accent: #ffffff;
     --accent-foreground: #1a1a1a;

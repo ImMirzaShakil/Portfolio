@@ -260,7 +260,7 @@ function StoryCaseStudy({ project, sections }: ProjectCaseStudyProps) {
       {showMenu ? <StoryScrollMenu items={menuItems} /> : null}
 
       {project.cover_image_url ? (
-        <header
+        <div
           className="story-cover"
           style={{ backgroundImage: `url('${project.cover_image_url}')` }}
           role="img"
