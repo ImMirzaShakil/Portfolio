@@ -1,16 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { heroRotatingTextClass } from "@/components/home/hero-text";
 import { cn } from "@/lib/utils";
-
-export const heroHeadingTextClass =
-  "text-[clamp(1.75rem,5vw,4rem)] font-bold leading-[1.05] tracking-[-0.02em]";
-
-export const heroRotatingTextClass =
-  "text-[clamp(1.75rem,5vw,4rem)] font-bold leading-[1.1] tracking-[-0.02em]";
-
-/** @deprecated Use heroHeadingTextClass */
-export const heroDisplayTextClass = heroHeadingTextClass;
 
 interface RotatingHeroLinesProps {
   lines: string[];
