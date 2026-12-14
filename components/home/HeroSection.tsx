@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { HeroHeading } from "@/components/home/HeroHeading";
 import { RotatingHeroLines } from "@/components/home/RotatingHeroLines";
